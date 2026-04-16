@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMI Calculator Pro</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f5f7fa;
+}
+
+/* HEADER */
+header {
+    background: #2c3e50;
+    color: white;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #00c853;
+}
+
+/* CONTAINER */
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+}
+
+/* CARD */
+.card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+h2 {
+    margin-top: 0;
+}
+
+/* FORM */
+input, select, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+}
+
+button {
+    background: #00c853;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #009624;
+}
+
+.result {
+    margin-top: 10px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">💪 BMI <span>Calculator</span></div>
+</header>
+
+<div class="container">
+
+<!-- BMI -->
+<div class="card">
+<h2>BMI Calculator</h2>
+<input type="number" id="weight" placeholder="Weight (kg)">
+<input type="number" id="height" placeholder="Height (cm)">
+<button onclick="calcBMI()">Calculate BMI</button>
+<div class="result" id="bmiRes"></div>
+</div>
+
+<!-- BMR + CALORIES -->
+<div class="card">
+<h2>Calorie Calculator</h2>
+<select id="gender">
+<option value="male">Male</option>
+<option value="female">Female</option>
+</select>
+
+<input type="number" id="age" placeholder="Age">
+
+<select id="activity">
+<option value="1.2">Sedentary</option>
+<option value="1.375">Light Exercise</option>
+<option value="1.55">Moderate</option>
+<option value="1.725">Heavy</option>
+</select>
+
+<button onclick="calcCalories()">Calculate Calories</button>
+<div class="result" id="calRes"></div>
+</div>
+
+<!-- BODY FAT -->
+<div class="card">
+<h2>Body Fat Calculator</h2>
+<button onclick="calcFat()">Estimate Body Fat</button>
+<div class="result" id="fatRes"></div>
+</div>
+
+<!-- FOOD CALORIES -->
+<div class="card">
+<h2>Food Calories</h2>
+
+<select id="food">
+<option value="52">Apple (100g)</option>
+<option value="89">Banana (100g)</option>
+<option value="160">Mango (100g)</option>
+<option value="41">Carrot (100g)</option>
+<option value="25">Tomato (100g)</option>
+<option value="130">Rice (100g)</option>
+<option value="250">Chicken Biryani (100g)</option>
+<option value="120">Sambar Rice (100g)</option>
+</select>
+
+<input type="number" id="foodWeight" placeholder="Weight (grams)">
+<button onclick="calcFood()">Calculate Food Calories</button>
+
+<div class="result" id="foodRes"></div>
+</div>
+
+</div>
+
+<script>
+// BMI
+function calcBMI() {
+    let w = weight.value;
+    let h = height.value / 100;
+
+    if(!w || !h) return;
+
+    let bmi = (w / (h*h)).toFixed(2);
+
+    let status = "";
+    if(bmi < 18.5) status = "Underweight";
+    else if(bmi < 25) status = "Normal";
+    else if(bmi < 30) status = "Overweight";
+    else status = "Obese";
+
+    bmiRes.innerHTML = `BMI: ${bmi} (${status})`;
+}
+
+// CALORIES
+function calcCalories() {
+    let w = weight.value;
+    let h = height.value;
+    let a = age.value;
+    let g = gender.value;
+    let act = activity.value;
+
+    if(!w || !h || !a) return;
+
+    let bmr = g === "male"
+        ? 10*w + 6.25*h - 5*a + 5
+        : 10*w + 6.25*h - 5*a - 161;
+
+    let cal = (bmr * act).toFixed(0);
+
+    calRes.innerHTML = `
+    BMR: ${bmr.toFixed(0)} kcal/day <br>
+    Maintenance: ${cal} kcal/day <br>
+    Weight Loss: ${cal - 500} kcal/day
+    `;
+}
+
+// BODY FAT
+function calcFat() {
+    let bmiText = bmiRes.innerText;
+    let a = age.value;
+
+    if(!bmiText || !a){
+        fatRes.innerHTML = "Calculate BMI first";
+        return;
+    }
+
+    let bmi = parseFloat(bmiText.split(":")[1]);
+
+    let fat = (1.20 * bmi + 0.23 * a - 16.2).toFixed(2);
+
+    fatRes.innerHTML = `Body Fat: ${fat}%`;
+}
+
+// FOOD
+function calcFood() {
+    let cal = food.value;
+    let w = foodWeight.value;
+
+    if(!w) return;
+
+    let total = (cal * w / 100).toFixed(0);
+
+    foodRes.innerHTML = `Calories: ${total} kcal`;
+}
+</script>
+
+</body>
+</html>
